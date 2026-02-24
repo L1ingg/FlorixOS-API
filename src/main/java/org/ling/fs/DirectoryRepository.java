@@ -1,7 +1,8 @@
-package org.ling;
+package org.ling.fs;
+
+import org.ling.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface DirectoryRepository extends Repository<UUID, Directory> {

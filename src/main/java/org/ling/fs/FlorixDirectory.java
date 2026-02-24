@@ -1,4 +1,4 @@
-package org.ling;
+package org.ling.fs;
 
 import java.util.Collections;
 import java.util.HashMap;

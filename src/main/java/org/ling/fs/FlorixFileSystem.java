@@ -1,7 +1,6 @@
-package org.ling;
+package org.ling.fs;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class FlorixFileSystem implements FileSystem {
 

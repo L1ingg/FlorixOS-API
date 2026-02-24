@@ -1,4 +1,6 @@
-package org.ling;
+package org.ling.fs;
+
+import org.ling.Repository;
 
 import java.util.UUID;
 
