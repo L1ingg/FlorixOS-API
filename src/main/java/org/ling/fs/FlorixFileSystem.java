@@ -78,7 +78,6 @@ public class FlorixFileSystem implements FileSystem {
             }
         }
 
-        String fileName = segments[segments.length - 1];
         file.setParent(parent);
         parent.addFile(file);
         fileCache.put(file.getUUID(), file);
