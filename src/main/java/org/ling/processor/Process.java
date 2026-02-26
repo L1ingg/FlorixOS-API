@@ -1,6 +1,6 @@
 package org.ling.processor;
 
-import org.graalvm.polyglot.Context;
+import org.luaj.vm2.Globals;
 
 import java.util.UUID;
 import java.util.concurrent.Future;
@@ -8,47 +8,25 @@ import java.util.concurrent.Future;
 public class Process {
     private final UUID uuid;
     private final String script;
-    private final Context context;
-    private ProcessStatus processStatus;
+    private final Globals globals;
+    private ProcessStatus status;
     private final long startedAt;
     private Future<?> future;
 
-    public Process(UUID uuid, String script, Context context) {
+    public Process(UUID uuid, String script, Globals globals) {
         this.uuid = uuid;
         this.script = script;
-        this.context = context;
+        this.globals = globals;
         this.startedAt = System.currentTimeMillis();
     }
 
-    public UUID getUuid() {
-        return uuid;
-    }
+    public UUID getUuid() { return uuid; }
+    public String getScript() { return script; }
+    public Globals getGlobals() { return globals; }
+    public ProcessStatus getStatus() { return status; }
+    public void setStatus(ProcessStatus status) { this.status = status; }
+    public Future<?> getFuture() { return future; }
+    public void setFuture(Future<?> future) { this.future = future; }
+    public long getStartedAt() { return startedAt; }
 
-    public ProcessStatus getProcessStatus() {
-        return processStatus;
-    }
-
-    public Future<?> getFuture() {
-        return future;
-    }
-
-    public void setFuture(Future<?> future) {
-        this.future = future;
-    }
-
-    public void setProcessStatus(ProcessStatus processStatus) {
-        this.processStatus = processStatus;
-    }
-
-    public String getScript() {
-        return script;
-    }
-
-    public Context getContext() {
-        return context;
-    }
-
-    public long getStartedAt() {
-        return startedAt;
-    }
 }

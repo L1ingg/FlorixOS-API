@@ -2,16 +2,24 @@ package org.ling.screen;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
-public class FlorixScreen implements Screen {
+public class AbstractScreen implements Screen {
+    private final UUID uuid;
     private int height;
     private int width;
     private int[] buffer;
 
-    public FlorixScreen(int height, int width) {
+    public AbstractScreen(UUID uuid, int height, int width) {
+        this.uuid = uuid;
         this.height = height;
         this.width = width;
         this.buffer = new int[height * width];
+    }
+
+    @Override
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     @Override

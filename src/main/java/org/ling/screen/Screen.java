@@ -1,8 +1,11 @@
 package org.ling.screen;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface Screen {
+    UUID getUuid();
+
     int getHeight();
     int getWidth();
     int[] getFrameBuffer();

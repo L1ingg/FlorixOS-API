@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface File {
-    UUID getUUID();
+    UUID getUuid();
 
     String getName();
     void rename(String name);
@@ -25,4 +25,5 @@ public interface File {
     Map<String, String> getMetadata();
     String addMetadata(String key, String value);
     String removeMetadata(String key);
+
 }

@@ -2,7 +2,7 @@ package org.ling.fs;
 
 import java.util.*;
 
-public class FlorixFileSystem implements FileSystem {
+public class AbstractFileSystem implements FileSystem {
 
     private final Disk disk;
     private final DirectoryRepository directoryRepository;
@@ -10,7 +10,7 @@ public class FlorixFileSystem implements FileSystem {
     private Map<UUID, Directory> directoryCache = new HashMap<>();
     private Map<UUID, File> fileCache = new HashMap<>();
 
-    public FlorixFileSystem(Disk disk, DirectoryRepository directoryRepository) {
+    public AbstractFileSystem(Disk disk, DirectoryRepository directoryRepository) {
         this.disk = disk;
         this.directoryRepository = directoryRepository;
         initCache();
@@ -24,9 +24,9 @@ public class FlorixFileSystem implements FileSystem {
     @Override
     public Map<UUID, File> getFiles() {
         Map<UUID, File> files = new HashMap<>();
-        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUUID())) {
+        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUuid())) {
             for (File file : directory.getFiles().values()) {
-                files.put(file.getUUID(), file);
+                files.put(file.getUuid(), file);
             }
         }
         return files;
@@ -69,7 +69,7 @@ public class FlorixFileSystem implements FileSystem {
             String segment = segments[i];
             Directory next = parent.getDirectoryByName(segment);
             if (next == null) {
-                Directory newDir = new FlorixDirectory(UUID.randomUUID(), segment, parent);
+                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
                 parent.addDirectory(newDir);
                 directoryCache.put(newDir.getUUID(), newDir);
                 parent = newDir;
@@ -80,14 +80,14 @@ public class FlorixFileSystem implements FileSystem {
 
         file.setParent(parent);
         parent.addFile(file);
-        fileCache.put(file.getUUID(), file);
+        fileCache.put(file.getUuid(), file);
         return file;
     }
 
     @Override
     public Map<UUID, Directory> getDirectories() {
         Map<UUID, Directory> directories = new HashMap<>();
-        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUUID())) {
+        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUuid())) {
             directories.put(directory.getUUID(), directory);
         }
         return directories;
@@ -129,7 +129,7 @@ public class FlorixFileSystem implements FileSystem {
             String segment = segments[i];
             Directory next = parent.getDirectoryByName(segment);
             if (next == null) {
-                Directory newDir = new FlorixDirectory(UUID.randomUUID(), segment, parent);
+                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
                 parent.addDirectory(newDir);
                 directoryCache.put(newDir.getUUID(), newDir);
                 parent = newDir;

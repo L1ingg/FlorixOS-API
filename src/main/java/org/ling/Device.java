@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface Device {
     String getName();
-    void rename(String string);
+    void rename(String name);
     UUID getUuid();
     FileSystem getFileSystem();
     Processor getProcessor();

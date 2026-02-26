@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class FlorixFile implements File {
+public class AbstractFile implements File {
     private final UUID uuid;
     private String name;
     private byte[] data;
@@ -13,19 +13,18 @@ public class FlorixFile implements File {
     private final long createdAt;
     private long modifiedAt;
 
-
-    public FlorixFile(UUID uuid, String name, byte[] data) {
+    public AbstractFile(UUID uuid, String name, byte[] data) {
         this.uuid = uuid;
         this.name = name;
-        this.data = data;
+        this.data = data == null ? new byte[0] : data.clone(); // defensive copy
         this.createdAt = System.currentTimeMillis();
+        this.modifiedAt = this.createdAt;
         this.meta.put("createdAt", String.valueOf(this.createdAt));
-        this.modifiedAt = System.currentTimeMillis();
         this.meta.put("modifiedAt", String.valueOf(this.modifiedAt));
     }
 
     @Override
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 
@@ -41,17 +40,19 @@ public class FlorixFile implements File {
 
     @Override
     public byte[] read() {
-        return data.clone();
+        return data.clone(); // defensive copy
     }
 
     @Override
     public void write(byte[] data) {
-        this.data = data;
+        this.data = data == null ? new byte[0] : data.clone();
+        this.modifiedAt = System.currentTimeMillis();
+        this.meta.put("modifiedAt", String.valueOf(this.modifiedAt));
     }
 
     @Override
     public boolean isEmpty() {
-        return this.data.length < 0;
+        return this.data == null || this.data.length == 0;
     }
 
     @Override
@@ -93,4 +94,6 @@ public class FlorixFile implements File {
     public String removeMetadata(String key) {
         return this.meta.remove(key);
     }
+
+
 }
