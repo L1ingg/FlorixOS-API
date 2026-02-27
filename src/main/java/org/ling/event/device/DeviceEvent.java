@@ -9,4 +9,8 @@ public abstract class DeviceEvent implements Event {
     public DeviceEvent(Device device) {
         this.device = device;
     }
+
+    public Device getDevice() {
+        return device;
+    }
 }

@@ -43,7 +43,7 @@ public class AbstractFile implements File {
 
     @Override
     public byte[] read() {
-        return data.clone(); // defensive copy
+        return data.clone();
     }
 
     @Override
