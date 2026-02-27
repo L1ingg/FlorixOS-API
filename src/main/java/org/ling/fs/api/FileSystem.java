@@ -1,6 +1,6 @@
 package org.ling.fs.api;
 
-import org.ling.Module;
+import org.ling.device.Module;
 
 import java.util.Map;
 import java.util.UUID;

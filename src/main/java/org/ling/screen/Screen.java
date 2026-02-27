@@ -1,6 +1,6 @@
 package org.ling.screen;
 
-import org.ling.Module;
+import org.ling.device.Module;
 
 import java.util.List;
 

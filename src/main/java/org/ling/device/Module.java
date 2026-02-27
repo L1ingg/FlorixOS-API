@@ -1,4 +1,4 @@
-package org.ling;
+package org.ling.device;
 
 import java.util.UUID;
 

@@ -1,6 +1,6 @@
 package org.ling.processor;
 
-import org.ling.Module;
+import org.ling.device.Module;
 
 import java.util.Optional;
 import java.util.UUID;
