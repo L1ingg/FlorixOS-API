@@ -31,4 +31,6 @@ public interface Directory {
     void removeMetadata(String key);
 
     long getCreatedAt();
+
+    FileSystem getFileSystem();
 }

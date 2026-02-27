@@ -1,12 +1,14 @@
 package org.ling;
 
+import org.ling.fs.api.DirectoryRepository;
+import org.ling.fs.repo.FileSystemRepository;
 import org.ling.fs.repo.InMemoryDirectory;
 import org.ling.fs.repo.InMemoryFileSystem;
 
 public class Florix implements FlorixApi {
     private final DeviceRegistry deviceRegistry = new DeviceRegistry();
-    private final Repository fileSystemRepository = new InMemoryFileSystem();
-    private final Repository directoryRepository = new InMemoryDirectory();
+    private final FileSystemRepository fileSystemRepository = new InMemoryFileSystem();
+    private final DirectoryRepository directoryRepository = new InMemoryDirectory();
 
     @Override
     public DeviceRegistry getDeviceRegistry() {
@@ -14,12 +16,12 @@ public class Florix implements FlorixApi {
     }
 
     @Override
-    public Repository getFileSystemRepository() {
+    public FileSystemRepository getFileSystemRepository() {
         return this.fileSystemRepository;
     }
 
     @Override
-    public Repository getDirectoryRepository() {
+    public DirectoryRepository getDirectoryRepository() {
         return this.directoryRepository;
     }
 }

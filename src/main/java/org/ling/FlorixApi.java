@@ -1,8 +1,11 @@
 package org.ling;
 
+import org.ling.fs.api.DirectoryRepository;
+import org.ling.fs.repo.FileSystemRepository;
+
 public interface FlorixApi {
     DeviceRegistry getDeviceRegistry();
-    Repository getFileSystemRepository();
-    Repository getDirectoryRepository();
+    FileSystemRepository getFileSystemRepository();
+    DirectoryRepository getDirectoryRepository();
 
 }

@@ -1,14 +1,11 @@
 package org.ling.fs.repo;
 
-import org.ling.Repository;
 import org.ling.fs.api.Directory;
+import org.ling.fs.api.DirectoryRepository;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
-public class InMemoryDirectory implements Repository<UUID, Directory> {
+public class InMemoryDirectory implements DirectoryRepository {
     private final Map<UUID, Directory> directories = new HashMap<>();
 
     @Override
@@ -34,5 +31,13 @@ public class InMemoryDirectory implements Repository<UUID, Directory> {
     @Override
     public boolean hasValue(Directory value) {
         return this.directories.containsValue(value);
+    }
+
+    @Override
+    public List<Directory> findByFileSystemUuid(UUID uuid) {
+        return this.directories.values().stream()
+                .filter(directory ->
+                        directory.getFileSystem().getUuid().equals(uuid))
+                .toList();
     }
 }

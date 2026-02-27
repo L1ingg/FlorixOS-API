@@ -75,7 +75,7 @@ public class AbstractFileSystem implements FileSystem {
             String segment = segments[i];
             Directory next = parent.getDirectoryByName(segment);
             if (next == null) {
-                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
+                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent, this);
                 parent.addDirectory(newDir);
                 directoryCache.put(newDir.getUuid(), newDir);
                 parent = newDir;
@@ -125,7 +125,7 @@ public class AbstractFileSystem implements FileSystem {
             String segment = segments[i];
             Directory next = parent.getDirectoryByName(segment);
             if (next == null) {
-                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
+                Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent, this);
                 parent.addDirectory(newDir);
                 directoryCache.put(newDir.getUuid(), newDir);
                 parent = newDir;

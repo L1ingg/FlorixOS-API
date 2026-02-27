@@ -2,6 +2,7 @@ package org.ling.fs;
 
 import org.ling.fs.api.Directory;
 import org.ling.fs.api.File;
+import org.ling.fs.api.FileSystem;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -12,6 +13,7 @@ public class AbstractDirectory implements Directory {
     private final UUID uuid;
     private String name;
     private Directory parent;
+    private final FileSystem fileSystem;
     private final Map<UUID, File> filesByUuid = new HashMap<>();
     private final Map<String, UUID> fileNameIndex = new HashMap<>();
     private final Map<UUID, Directory> subByUuid = new HashMap<>();
@@ -19,10 +21,11 @@ public class AbstractDirectory implements Directory {
     private final Map<String, String> meta = new HashMap<>();
     private final long createdAt;
 
-    public AbstractDirectory(UUID uuid, String name, Directory parent) {
+    public AbstractDirectory(UUID uuid, String name, Directory parent, FileSystem fileSystem) {
         this.uuid = uuid;
         this.name = name;
         this.parent = parent;
+        this.fileSystem = fileSystem;
         this.createdAt = System.currentTimeMillis();
     }
 
@@ -152,5 +155,10 @@ public class AbstractDirectory implements Directory {
     @Override
     public long getCreatedAt() {
         return this.createdAt;
+    }
+
+    @Override
+    public FileSystem getFileSystem() {
+        return this.fileSystem;
     }
 }

@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class InMemoryFileSystem implements Repository<UUID, FileSystem> {
+public class InMemoryFileSystem implements FileSystemRepository {
 
     private final Map<UUID, FileSystem> fileSystems = new HashMap<>();
 

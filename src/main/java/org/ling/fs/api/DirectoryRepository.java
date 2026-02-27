@@ -7,5 +7,4 @@ import java.util.UUID;
 
 public interface DirectoryRepository extends Repository<UUID, Directory> {
     List<Directory> findByFileSystemUuid(UUID uuid);
-    List<Directory> findByName(String name);
 }
