@@ -1,5 +1,8 @@
 package org.ling.device;
 
+import org.ling.event.EventBus;
+import org.ling.event.device.OnDeviceCreate;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -10,15 +13,17 @@ public class AbstractDevice implements Device {
     private String name;
     private Map<UUID, Module> modules = new HashMap<>();
 
-    public AbstractDevice(UUID uuid, String name) {
+    public AbstractDevice(UUID uuid, String name, EventBus eventBus) {
         this.uuid = uuid;
         this.name = name;
+        eventBus.post(new OnDeviceCreate(this));
     }
 
-    public AbstractDevice(UUID uuid, String name, Map<UUID, Module> modules) {
+    public AbstractDevice(UUID uuid, String name, Map<UUID, Module> modules, EventBus eventBus) {
         this.uuid = uuid;
         this.name = name;
         this.modules = modules;
+        eventBus.post(new OnDeviceCreate(this));
     }
 
     @Override
@@ -61,15 +66,18 @@ public class AbstractDevice implements Device {
         private UUID uuid;
         private String name;
         private final Map<UUID, Module> modules = new HashMap<>();
+        private EventBus eventBus;
 
         public DeviceBuilder uuid(UUID uuid) { this.uuid = uuid; return this; }
         public DeviceBuilder name(String name) { this.name = name; return this; }
         public DeviceBuilder module(Module module) { modules.put(module.getUuid(), module); return this; }
+        public DeviceBuilder eventBus(EventBus eventBus) { this.eventBus = eventBus; return this; }
 
         public AbstractDevice build() {
             if (uuid == null) throw new IllegalStateException("UUID required");
             if (name == null) throw new IllegalStateException("Name required");
-            return new AbstractDevice(uuid, name, Map.copyOf(modules));
+            if (eventBus == null) throw new IllegalStateException("EventBus required");
+            return new AbstractDevice(uuid, name, Map.copyOf(modules), eventBus);
         }
     }
 }
