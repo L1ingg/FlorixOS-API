@@ -1,5 +1,8 @@
 package org.ling.fs;
 
+import org.ling.fs.api.Directory;
+import org.ling.fs.api.File;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

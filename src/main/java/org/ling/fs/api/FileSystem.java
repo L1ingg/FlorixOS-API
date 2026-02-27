@@ -1,9 +1,11 @@
-package org.ling.fs;
+package org.ling.fs.api;
+
+import org.ling.Module;
 
 import java.util.Map;
 import java.util.UUID;
 
-public interface FileSystem {
+public interface FileSystem extends Module {
     Map<UUID, File> getFiles();
     File getFile(String path);
     File addFile(String path, File file);
@@ -12,7 +14,9 @@ public interface FileSystem {
     Directory getDirectory(String path);
     Directory addDirectory(String path, Directory directory);
 
-    Disk getDisk();
+    long getTotalSpace();
+    long getFreeSpace();
+    long setTotalSpace(long space);
 
     String getPath(File file);
     String getPath(Directory directory);

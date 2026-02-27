@@ -1,11 +1,10 @@
 package org.ling.screen;
 
+import org.ling.Module;
+
 import java.util.List;
-import java.util.UUID;
 
-public interface Screen {
-    UUID getUuid();
-
+public interface Screen extends Module {
     int getHeight();
     int getWidth();
     int[] getFrameBuffer();

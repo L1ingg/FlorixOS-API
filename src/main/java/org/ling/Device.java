@@ -1,16 +1,15 @@
 package org.ling;
 
-import org.ling.fs.FileSystem;
-import org.ling.processor.Processor;
-import org.ling.screen.Screen;
-
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface Device {
     String getName();
     void rename(String name);
     UUID getUuid();
-    FileSystem getFileSystem();
-    Processor getProcessor();
-    Screen getScreen();
+    Map<UUID, Module> getModules();
+    Optional<Module> getModule(UUID uuid);
+    Module removeModule(UUID uuid);
+    Module addModule(Module module);
 }

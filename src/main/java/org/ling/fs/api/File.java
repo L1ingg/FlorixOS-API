@@ -1,4 +1,4 @@
-package org.ling.fs;
+package org.ling.fs.api;
 
 import java.util.Map;
 import java.util.UUID;

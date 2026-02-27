@@ -1,5 +1,8 @@
 package org.ling.fs;
 
+import org.ling.fs.api.Directory;
+import org.ling.fs.api.File;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +27,7 @@ public class AbstractDirectory implements Directory {
     }
 
     @Override
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 
@@ -115,8 +118,8 @@ public class AbstractDirectory implements Directory {
 
     @Override
     public void addDirectory(Directory sub) {
-        subByUuid.put(sub.getUUID(), sub);
-        subNameIndex.put(sub.getName(), sub.getUUID());
+        subByUuid.put(sub.getUuid(), sub);
+        subNameIndex.put(sub.getName(), sub.getUuid());
     }
 
     @Override

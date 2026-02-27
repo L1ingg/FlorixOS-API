@@ -1,69 +1,75 @@
 package org.ling.fs;
 
+import org.ling.fs.api.Directory;
+import org.ling.fs.api.DirectoryRepository;
+import org.ling.fs.api.File;
+import org.ling.fs.api.FileSystem;
+
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class AbstractFileSystem implements FileSystem {
-
-    private final Disk disk;
+    private final UUID uuid;
     private final DirectoryRepository directoryRepository;
+    private long totalSpace;
 
-    private Map<UUID, Directory> directoryCache = new HashMap<>();
-    private Map<UUID, File> fileCache = new HashMap<>();
+    private final Map<UUID, Directory> directoryCache = new HashMap<>();
+    private final Map<UUID, File> fileCache = new HashMap<>();
 
-    public AbstractFileSystem(Disk disk, DirectoryRepository directoryRepository) {
-        this.disk = disk;
+    public AbstractFileSystem(UUID uuid, DirectoryRepository directoryRepository, long totalSpace) {
+        this.uuid = uuid;
         this.directoryRepository = directoryRepository;
+        this.totalSpace = totalSpace;
         initCache();
     }
 
-    public void initCache() {
-        this.fileCache = getFiles();
-        this.directoryCache = getDirectories();
+    public synchronized void initCache() {
+        directoryCache.clear();
+        fileCache.clear();
+
+        for (Directory dir : directoryRepository.findByFileSystemUuid(uuid)) {
+            directoryCache.put(dir.getUuid(), dir);
+            for (File f : dir.getFiles().values()) {
+                fileCache.put(f.getUuid(), f);
+            }
+        }
+    }
+
+    @Override
+    public UUID getUuid() {
+        return uuid;
     }
 
     @Override
     public Map<UUID, File> getFiles() {
-        Map<UUID, File> files = new HashMap<>();
-        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUuid())) {
-            for (File file : directory.getFiles().values()) {
-                files.put(file.getUuid(), file);
-            }
-        }
-        return files;
+        return Map.copyOf(fileCache);
     }
 
     @Override
     public File getFile(String path) {
+        Directory parent = findRoot();
+        if (parent == null) return null;
+
         String[] segments = Arrays.stream(path.split("/"))
                 .filter(s -> !s.isEmpty())
                 .toArray(String[]::new);
-
-        Directory parent = directoryCache.values().stream()
-                .filter(d -> d.getParent() == null)
-                .findFirst()
-                .orElse(null);
-        if (parent == null) return null;
 
         for (int i = 0; i < segments.length - 1; i++) {
             parent = parent.getDirectoryByName(segments[i]);
             if (parent == null) return null;
         }
 
-        String fileName = segments[segments.length - 1];
-        return parent.getFileByName(fileName);
+        return parent.getFileByName(segments[segments.length - 1]);
     }
 
     @Override
     public File addFile(String path, File file) {
+        Directory parent = findRoot();
+        if (parent == null) return null;
+
         String[] segments = Arrays.stream(path.split("/"))
                 .filter(s -> !s.isEmpty())
                 .toArray(String[]::new);
-
-        Directory parent = directoryCache.values().stream()
-                .filter(d -> d.getParent() == null)
-                .findFirst()
-                .orElse(null);
-        if (parent == null) return null;
 
         for (int i = 0; i < segments.length - 1; i++) {
             String segment = segments[i];
@@ -71,7 +77,7 @@ public class AbstractFileSystem implements FileSystem {
             if (next == null) {
                 Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
                 parent.addDirectory(newDir);
-                directoryCache.put(newDir.getUUID(), newDir);
+                directoryCache.put(newDir.getUuid(), newDir);
                 parent = newDir;
             } else {
                 parent = next;
@@ -86,27 +92,20 @@ public class AbstractFileSystem implements FileSystem {
 
     @Override
     public Map<UUID, Directory> getDirectories() {
-        Map<UUID, Directory> directories = new HashMap<>();
-        for (Directory directory : this.directoryRepository.findByDiskUuid(this.disk.getUuid())) {
-            directories.put(directory.getUUID(), directory);
-        }
-        return directories;
+        return Map.copyOf(directoryCache);
     }
 
     @Override
     public Directory getDirectory(String path) {
+        Directory parent = findRoot();
+        if (parent == null) return null;
+
         String[] segments = Arrays.stream(path.split("/"))
                 .filter(s -> !s.isEmpty())
                 .toArray(String[]::new);
 
-        Directory parent = directoryCache.values().stream()
-                .filter(d -> d.getParent() == null)
-                .findFirst()
-                .orElse(null);
-        if (parent == null) return null;
-
-        for (int i = 0; i < segments.length; i++) {
-            parent = parent.getDirectoryByName(segments[i]);
+        for (String segment : segments) {
+            parent = parent.getDirectoryByName(segment);
             if (parent == null) return null;
         }
 
@@ -115,15 +114,12 @@ public class AbstractFileSystem implements FileSystem {
 
     @Override
     public Directory addDirectory(String path, Directory directory) {
+        Directory parent = findRoot();
+        if (parent == null) return null;
+
         String[] segments = Arrays.stream(path.split("/"))
                 .filter(s -> !s.isEmpty())
                 .toArray(String[]::new);
-
-        Directory parent = directoryCache.values().stream()
-                .filter(d -> d.getParent() == null)
-                .findFirst()
-                .orElse(null);
-        if (parent == null) return null;
 
         for (int i = 0; i < segments.length - 1; i++) {
             String segment = segments[i];
@@ -131,29 +127,43 @@ public class AbstractFileSystem implements FileSystem {
             if (next == null) {
                 Directory newDir = new AbstractDirectory(UUID.randomUUID(), segment, parent);
                 parent.addDirectory(newDir);
-                directoryCache.put(newDir.getUUID(), newDir);
+                directoryCache.put(newDir.getUuid(), newDir);
                 parent = newDir;
             } else {
                 parent = next;
             }
         }
 
-        String dirName = segments[segments.length - 1];
         directory.setParent(parent);
         parent.addDirectory(directory);
-        directoryCache.put(directory.getUUID(), directory);
+        directoryCache.put(directory.getUuid(), directory);
         return directory;
     }
 
     @Override
-    public Disk getDisk() {
-        return this.disk;
+    public long getTotalSpace() {
+        return totalSpace;
+    }
+
+    @Override
+    public long getFreeSpace() {
+        long used = fileCache.values().stream()
+                .mapToLong(File::getSize)
+                .sum();
+        return Math.max(0, totalSpace - used);
+    }
+
+    @Override
+    public long setTotalSpace(long space) {
+        return totalSpace = space;
     }
 
     @Override
     public String getPath(File file) {
-        String path = "/" + file.getName();
         Directory parent = file.getParent();
+        if (parent == null) return "/" + file.getName();
+
+        String path = "/" + file.getName();
         while (parent != null) {
             path = "/" + parent.getName() + path;
             parent = parent.getParent();
@@ -163,8 +173,8 @@ public class AbstractFileSystem implements FileSystem {
 
     @Override
     public String getPath(Directory directory) {
-        String path = "/" + directory.getName();
         Directory parent = directory.getParent();
+        String path = "/" + directory.getName();
         while (parent != null) {
             path = "/" + parent.getName() + path;
             parent = parent.getParent();
@@ -180,5 +190,16 @@ public class AbstractFileSystem implements FileSystem {
     @Override
     public boolean directoryExists(String path) {
         return getDirectory(path) != null;
+    }
+
+    private Directory findRoot() {
+        List<Directory> roots = directoryCache.values().stream()
+                .filter(d -> d.getParent() == null)
+                .collect(Collectors.toList());
+
+        if (roots.isEmpty()) return null;
+        if (roots.size() > 1)
+            throw new IllegalStateException("Multiple root directories detected");
+        return roots.get(0);
     }
 }
